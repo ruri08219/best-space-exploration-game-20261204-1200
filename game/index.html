@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0620'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23e8823a'/%3E%3Crect x='5' y='19' width='16' height='6' rx='3' fill='%237fe8d8'/%3E%3Ccircle cx='9' cy='26' r='2.4' fill='%237fe8d8'/%3E%3Ccircle cx='17' cy='26' r='2.4' fill='%237fe8d8'/%3E%3C/svg%3E">
 <title>DUSTFALL — Rover of Kepler-442b</title>
 <style>
   html, body {
@@ -42,6 +43,75 @@
     pointer-events: none;
     z-index: 10;
   }
+  /* On-screen touch controls (also usable with a mouse on desktop). */
+  #touch {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+    z-index: 20;
+    gap: 8px;
+  }
+  #touch .group {
+    display: flex;
+    gap: 10px;
+    pointer-events: none;
+  }
+  #touch button {
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: monospace, sans-serif;
+    color: #7fe8d8;
+    background: rgba(11, 6, 32, 0.55);
+    border: 2px solid rgba(127, 232, 216, 0.55);
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  #touch button:active,
+  #touch button.held {
+    background: rgba(127, 232, 216, 0.35);
+    color: #ffffff;
+  }
+  #touch .drive {
+    width: 68px;
+    height: 68px;
+    font-size: 30px;
+    line-height: 1;
+    border-radius: 50%;
+  }
+  #touch .act {
+    min-width: 56px;
+    height: 56px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  /* Narrow phones: two rows (drive row, action row) so nothing is cut off. */
+  @media (max-width: 640px) {
+    #touch .drive {
+      width: 60px;
+      height: 60px;
+      font-size: 26px;
+    }
+    #touch .act {
+      min-width: 52px;
+      height: 52px;
+      font-size: 11px;
+    }
+    #touch .group {
+      gap: 8px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -49,6 +119,61 @@
   <canvas id="game" width="1280" height="720"></canvas>
 </div>
 <div id="status"></div>
+<div id="touch">
+  <div class="group">
+    <button type="button" class="drive" id="btn-left" aria-label="Drive left">&#9664;</button>
+    <button type="button" class="drive" id="btn-right" aria-label="Drive right">&#9654;</button>
+  </div>
+  <div class="group">
+    <button type="button" class="act" id="btn-scan">SCAN</button>
+    <button type="button" class="act" id="btn-sample">SAMPLE</button>
+    <button type="button" class="act" id="btn-sell">SELL</button>
+    <button type="button" class="act" id="btn-shop">SHOP</button>
+    <button type="button" class="act" id="btn-pause">&#10074;&#10074;</button>
+  </div>
+</div>
 <script type="module" src="./src/main.js"></script>
+<script>
+  // Touch controls: dispatch synthetic keyboard events into the exact same
+  // window key handlers the physical keyboard uses — no game logic is
+  // duplicated, and keyboard play is unchanged.
+  (function () {
+    function key(code, type) {
+      window.dispatchEvent(new KeyboardEvent(type, {
+        code: code, key: code, bubbles: true, cancelable: true,
+      }));
+    }
+    function bind(id, code, opts) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var down = function (e) {
+        e.preventDefault();
+        el.classList.add('held');
+        if (opts && opts.alsoEnter) key('Enter', 'keydown');
+        key(code, 'keydown');
+      };
+      var up = function (e) {
+        if (e) e.preventDefault();
+        el.classList.remove('held');
+        key(code, 'keyup');
+        if (opts && opts.alsoEnter) key('Enter', 'keyup');
+      };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('pointerleave', up);
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+    // Hold-to-drive. alsoEnter: a tap on a drive button also starts the
+    // game from the title screen (Enter is ignored during play).
+    bind('btn-left', 'KeyA', { alsoEnter: true });
+    bind('btn-right', 'KeyD', { alsoEnter: true });
+    bind('btn-scan', 'KeyE');     // tap: scan (edge-triggered)
+    bind('btn-sample', 'KeyF');   // hold: sample
+    bind('btn-sell', 'KeyB');     // tap: sell at base
+    bind('btn-shop', 'KeyU');     // tap: toggle upgrade shop at base
+    bind('btn-pause', 'KeyP');    // tap: pause / resume
+  })();
+</script>
 </body>
 </html>

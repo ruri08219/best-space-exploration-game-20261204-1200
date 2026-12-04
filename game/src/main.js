@@ -447,6 +447,8 @@ export function boot() {
   const seed = seedParam !== null ? (parseInt(seedParam, 10) || 1) : 1;
   const canvas = document.getElementById('game');
   const game = new Game(canvas, seed);
+  // Exposed for touch-control / debugging hooks (and automated tests).
+  window.__dustfallGame = game;
   const statusEl = document.getElementById('status');
 
   const shot = params.get('shot');
