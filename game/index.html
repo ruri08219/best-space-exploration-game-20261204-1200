@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUSTFALL — Rover of Kepler-442b</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0b0620;
+    height: 100%;
+    overflow: hidden;
+    font-family: monospace, sans-serif;
+  }
+  #wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, #1a0f2e 0%, #0b0620 70%);
+  }
+  canvas {
+    width: min(1280px, 100vw);
+    height: auto;
+    max-height: 100vh;
+    aspect-ratio: 16 / 9;
+    display: block;
+    cursor: crosshair;
+    box-shadow: 0 0 60px rgba(127, 232, 216, 0.12);
+  }
+  #status {
+    position: fixed;
+    left: 8px;
+    bottom: 6px;
+    color: #7fe8d8;
+    font-size: 11px;
+    font-family: monospace;
+    white-space: pre-wrap;
+    max-width: 90vw;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+</div>
+<div id="status"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
